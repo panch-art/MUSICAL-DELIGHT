@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Music AI - Chat</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries,typography"></script>
+<!-- Tailwind Config -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-primary-fixed-variant": "#00546a", "on-error": "#490013", "primary-container": "#0d8fb2", surface: "#00101c", "on-tertiary-fixed-variant": "#002a7a", "on-primary-fixed": "#003544", "surface-container-low": "#001524", "on-primary": "#004659", "error-container": "#871c34", "on-secondary-fixed": "#004557", "tertiary-fixed-dim": "#7795f0", "surface-container": "#001c2d", "on-surface": "#d0e8ff", "on-primary-container": "#000000", "on-surface-variant": "#35b4ff", "inverse-on-surface": "#005a86", secondary: "#71d3f6", "on-tertiary-fixed": "#00051c", "secondary-fixed": "#b8eaff", "surface-container-highest": "#00283f", "inverse-primary": "#006782", "on-background": "#d0e8ff", "surface-bright": "#002f49", "primary-fixed-dim": "#65cbf0", "primary-fixed": "#74d9fe", background: "#00101c", tertiary: "#99b0ff", "tertiary-container": "#84a2ff", "on-secondary": "#004659", "secondary-fixed-dim": "#8de0ff", "inverse-surface": "#f6f9ff", "tertiary-fixed": "#84a2ff", "surface-tint": "#6ed3f8", outline: "#007cb6", "on-tertiary-container": "#002266", "surface-container-high": "#002236", "surface-container-lowest": "#000000", "on-secondary-fixed-variant": "#00647c", "outline-variant": "#004c72", "on-secondary-container": "#69ccee", "surface-dim": "#00101c", "surface-variant": "#00283f", "secondary-container": "#004152", primary: "#6ed3f8", error: "#f97386", "on-error-container": "#ff97a3", "on-tertiary": "#002b7e", "tertiary-dim": "#7c9af6", "secondary-dim": "#62c5e7", "error-dim": "#c44b5f", "primary-dim": "#5fc5ea"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"gutter-message": "8px", "stack-padding": "12px", "margin-edge": "16px", unit: "4px"}, fontFamily: {"body-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "input-text": ["Plus Jakarta Sans"]}, fontSize: {"body-md": ["14px", {lineHeight: "20px", fontWeight: "400"}], "headline-sm": ["20px", {lineHeight: "28px", fontWeight: "600"}], "label-sm": ["12px", {lineHeight: "16px", letterSpacing: "0.5px", fontWeight: "500"}], "input-text": ["16px", {lineHeight: "24px", fontWeight: "400"}]}}}};</script>
+<style>
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+        .pt-safe { padding-top: env(safe-area-inset-top); }
+        /* Hide scrollbar for clean UI */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md text-body-md h-screen flex flex-col overflow-hidden antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar Component -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm flex justify-between items-center px-margin-edge h-14 w-full pt-safe">
+<button aria-label="Menu" class="text-primary hover:bg-surface-container-high rounded-full transition-colors active:scale-95 flex items-center justify-center p-2 -ml-2">
+<span class="material-symbols-outlined">music_note</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-semibold text-on-surface">
+            Music AI
+        </h1>
+<button aria-label="Options" class="text-primary hover:bg-surface-container-high rounded-full transition-colors active:scale-95 flex items-center justify-center p-2 -mr-2">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</header>
+<!-- Chat Canvas Area -->
+<main id="chat-canvas" class="flex-1 overflow-y-auto w-full pt-[calc(56px+env(safe-area-inset-top)+16px)] pb-[180px] px-margin-edge flex flex-col gap-margin-edge">
+</main>
+<!-- Floating Input Area -->
+<div class="fixed bottom-[88px] w-full px-margin-edge z-40 pb-safe pointer-events-none">
+<div class="pointer-events-auto bg-surface/90 backdrop-blur-xl shadow-[0_4px_16px_rgba(0,0,0,0.08)] border border-surface-container-highest rounded-full flex items-center p-1.5 pl-4 gap-2">
+<button id="attach-btn" aria-label="Add attachment" class="text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center p-1">
+<span class="material-symbols-outlined text-[22px]">add_circle</span>
+</button>
+<input id="chat-input" class="flex-1 bg-transparent border-none focus:ring-0 p-0 font-input-text text-input-text text-on-surface placeholder:text-on-surface-variant/70 min-w-0" placeholder="Message Music AI..." type="text" value=""/>
+<button id="send-btn" aria-label="Send message" class="bg-primary text-on-primary w-10 h-10 rounded-full flex items-center justify-center shadow-md active:scale-95 transition-transform shrink-0 disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed" disabled>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+<input type="file" id="file-upload" accept="image/*" class="hidden" />
+</div>
+</div>
+<!-- BottomNavBar Component -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.04)] flex justify-around items-center px-4 py-2 w-full h-20">
+<!-- Inactive Tab: Home -->
+<button aria-label="Home" class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container-highest rounded-full transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined">home</span>
+</button>
+<!-- Active Tab: Chat -->
+<button aria-label="Chat" class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full w-12 h-12 hover:bg-surface-container-highest transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">chat</span>
+</button>
+<!-- Inactive Tab: Library Music -->
+<button aria-label="Library" class="flex flex-col items-center justify-center text-on-surface-variant w-12 h-12 hover:bg-surface-container-highest rounded-full transition-all active:scale-90 duration-200">
+<span class="material-symbols-outlined">library_music</span>
+</button>
+</nav>
+<script>
+  const chatCanvas = document.getElementById('chat-canvas');
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const attachBtn = document.getElementById('attach-btn');
+  const fileUpload = document.getElementById('file-upload');
+  
+  let conversationHistory = [];
+
+  function scrollToBottom() {
+    chatCanvas.scrollTop = chatCanvas.scrollHeight;
+  }
+
+  function renderMessage(role, text, isError = false) {
+    const wrapper = document.createElement('div');
+    const isBot = role === 'model';
+    wrapper.className = `flex flex-col gap-unit max-w-[85%] ${isBot ? 'self-start' : 'self-end'} group mt-2`;
+
+    const bubble = document.createElement('div');
+    if (isBot) {
+      if (isError) {
+        bubble.className = 'bg-surface-container text-on-surface p-stack-padding rounded-xl rounded-tl-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] leading-relaxed border border-outline-variant';
+      } else {
+        bubble.className = 'bg-surface-container text-on-surface p-stack-padding rounded-xl rounded-tl-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] leading-relaxed flex flex-col gap-3 prose prose-invert max-w-none prose-p:my-1 prose-ul:my-1 prose-ol:my-1';
+      }
+      bubble.innerHTML = marked.parse(text);
+    } else {
+      bubble.className = 'bg-primary text-on-primary p-stack-padding rounded-xl rounded-tr-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] leading-relaxed whitespace-pre-wrap';
+      bubble.textContent = text;
+    }
+
+    wrapper.appendChild(bubble);
+    chatCanvas.appendChild(wrapper);
+    scrollToBottom();
+    return wrapper;
+  }
+
+  function showTypingIndicator() {
+    const wrapper = document.createElement('div');
+    wrapper.id = 'typing-indicator';
+    wrapper.className = `flex flex-col gap-unit max-w-[85%] self-start group mt-2`;
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'bg-surface-container text-on-surface p-stack-padding rounded-xl rounded-tl-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)] leading-relaxed flex gap-1 items-center h-10';
+    bubble.innerHTML = `
+      <div class="w-2 h-2 rounded-full bg-on-surface-variant animate-pulse"></div>
+      <div class="w-2 h-2 rounded-full bg-on-surface-variant animate-pulse" style="animation-delay: 150ms"></div>
+      <div class="w-2 h-2 rounded-full bg-on-surface-variant animate-pulse" style="animation-delay: 300ms"></div>
+    `;
+    
+    wrapper.appendChild(bubble);
+    chatCanvas.appendChild(wrapper);
+    scrollToBottom();
+  }
+
+  function hideTypingIndicator() {
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) indicator.remove();
+  }
+
+  chatInput.addEventListener('input', () => {
+    sendBtn.disabled = chatInput.value.trim() === '';
+  });
+
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!sendBtn.disabled) {
+        sendMessage();
+      }
+    }
+  });
+
+  sendBtn.addEventListener('click', () => {
+    sendMessage();
+  });
+
+  async function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    renderMessage('user', text);
+    conversationHistory.push({ role: 'user', parts: [text] });
+    
+    chatInput.value = '';
+    sendBtn.disabled = true;
+    showTypingIndicator();
+
+    try {
+      const response = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: conversationHistory })
+      });
+      
+      const data = await response.json();
+      hideTypingIndicator();
+      
+      const isError = data.reply.includes("I'm a bit busy right now") || data.reply.includes("API error:");
+      renderMessage('model', data.reply, isError);
+      
+      if (!isError) {
+        conversationHistory.push({ role: 'model', parts: [data.reply] });
+      }
+    } catch (err) {
+      hideTypingIndicator();
+      renderMessage('model', 'Something went wrong — please try again.', true);
+    }
+    
+    sendBtn.disabled = chatInput.value.trim() === '';
+  }
+
+  attachBtn.addEventListener('click', () => {
+    fileUpload.click();
+  });
+
+  fileUpload.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    renderMessage('user', `[Attached image: ${file.name}]`);
+    
+    const formData = new FormData();
+    formData.append('image', file);
+    const text = chatInput.value.trim();
+    if (text) {
+      formData.append('message', text);
+      renderMessage('user', text);
+      chatInput.value = '';
+      sendBtn.disabled = true;
+    }
+
+    showTypingIndicator();
+
+    try {
+      const response = await fetch('/vision', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data = await response.json();
+      hideTypingIndicator();
+      
+      const isError = data.reply.includes("I'm a bit busy right now") || data.reply.includes("API error:");
+      renderMessage('model', data.reply, isError);
+    } catch (err) {
+      hideTypingIndicator();
+      renderMessage('model', 'Something went wrong — please try again.', true);
+    }
+    
+    fileUpload.value = '';
+  });
+</script>
+</body></html>
